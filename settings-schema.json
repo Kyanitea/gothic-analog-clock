@@ -1,0 +1,18 @@
+{
+    "color": {
+        "type": "colorchooser",
+        "default": "rgb(255,255,255)",
+        "description": "Clock colour",
+        "tooltip": "Colour of every part of the clock. The background is always transparent."
+    },
+    "size": {
+        "type": "spinbutton",
+        "default": 260,
+        "min": 140,
+        "max": 560,
+        "step": 10,
+        "units": "px",
+        "description": "Clock size",
+        "tooltip": "Width and height of the clock."
+    }
+}

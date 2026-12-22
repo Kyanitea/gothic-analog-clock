@@ -1,0 +1,9 @@
+{
+    "uuid": "gothic-analog@local",
+    "name": "Gothic Analog Clock",
+    "description": "A minimal gothic analogue clock drawn as vectors on a transparent background",
+    "icon": "preferences-system-time",
+    "version": "1.0",
+    "prevent-decorations": true,
+    "max-instances": "1"
+}
