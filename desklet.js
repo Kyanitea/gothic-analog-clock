@@ -19,8 +19,8 @@ const GEO = {
     shortHalfWidth: 0.0125,
     barInner: 0.389,       // inner end of the 3 and 9 bars
     barHalfWidth: 0.0155,
-    hourLength: 0.304,     // gothic-finial hour hand
-    minuteLength: 0.328,   // arrow minute hand, a little longer than the hour hand
+    hourLength: 0.334,     // gothic-finial hour hand
+    minuteLength: 0.258,   // arrow minute hand, a little longer than the hour hand
     starOuter: 0.042,
     starInner: 0.0212,
 };
