@@ -50,7 +50,7 @@ gdbus call --session --dest org.Cinnamon --object-path /org/Cinnamon \
 
 Cinnamon's log output is available through Looking Glass (`Alt+F2`, type `lg`).
 
-The centre ornament size is set by `GEO.ornamentOuter` in `desklet.js`, as a fraction of the clock width (default `0.050`). `GEO.ornamentCurve` controls how deeply its sides curve inward.
+The centre ornament size is set by `GEO.ornamentOuter` in `desklet.js`, as a fraction of the clock width (default `0.075`). `GEO.ornamentCurve` controls how deeply its sides curve inward.
 
 ## Settings
 

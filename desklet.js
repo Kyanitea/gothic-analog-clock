@@ -21,7 +21,7 @@ const GEO = {
     barHalfWidth: 0.0155,
     hourLength: 0.334,     // gothic-finial hour hand
     minuteLength: 0.258,   // arrow minute hand, a little longer than the hour hand
-    ornamentOuter: 0.050,  // outer radius of the four-point hub ornament
+    ornamentOuter: 0.075,  // outer radius of the four-point hub ornament
     ornamentCurve: 0.4366, // how far the ornament's sides pull in toward centre
     ornamentTip: 0.0101,   // control inset at each ornament tip
 };
