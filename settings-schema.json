@@ -14,5 +14,14 @@
         "units": "px",
         "description": "Clock size",
         "tooltip": "Width and height of the clock."
+    },
+    "transparency": {
+        "type": "scale",
+        "default": 0,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "description": "Transparency",
+        "tooltip": "0% is solid, 100% is invisible. The centre ornament still hides the hands behind it."
     }
 }

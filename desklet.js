@@ -21,8 +21,9 @@ const GEO = {
     barHalfWidth: 0.0155,
     hourLength: 0.334,     // gothic-finial hour hand
     minuteLength: 0.258,   // arrow minute hand, a little longer than the hour hand
-    starOuter: 0.042,
-    starInner: 0.0212,
+    ornamentOuter: 0.050,  // outer radius of the four-point hub ornament
+    ornamentCurve: 0.4366, // how far the ornament's sides pull in toward centre
+    ornamentTip: 0.0101,   // control inset at each ornament tip
 };
 
 const PLUME_STEPS = 56;
@@ -116,18 +117,32 @@ function fillCapsule(cr, rIn, rOut, halfWidth) {
     cr.fill();
 }
 
-function fillStar(cr, cx, cy, rOuter, rInner, points, phase) {
+// Four-point concave star aligned to the vertical and horizontal axes, traced
+// from newornament.png. Each side is one cubic Bezier between neighbouring
+// tips; GEO.ornamentCurve controls the waist while GEO.ornamentOuter sets size.
+function fillOrnament(cr) {
+    const r = GEO.ornamentOuter;
+    const curve = GEO.ornamentCurve;
+    const tip = GEO.ornamentTip;
+
     cr.newPath();
-    for (let i = 0; i < points * 2; i++) {
-        const angle = phase + i * Math.PI / points;
-        const radius = i % 2 === 0 ? rOuter : rInner;
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
+    for (let i = 0; i < 4; i++) {
+        const angle = i * Math.PI / 2;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const point = (x, y) => [
+            r * (x * cos - y * sin),
+            r * (x * sin + y * cos),
+        ];
+
         if (i === 0) {
-            cr.moveTo(x, y);
-        } else {
-            cr.lineTo(x, y);
+            const [x0, y0] = point(0, -1);
+            cr.moveTo(x0, y0);
         }
+        const [x1, y1] = point(tip, -curve);
+        const [x2, y2] = point(curve, -tip);
+        const [x3, y3] = point(1, 0);
+        cr.curveTo(x1, y1, x2, y2, x3, y3);
     }
     cr.closePath();
     cr.fill();
@@ -286,10 +301,12 @@ class GothicAnalogClock extends Desklet.Desklet {
         this._hourAngle = 0;
         this._minuteAngle = 0;
         this._rgba = [1, 1, 1, 1];
+        this._opacity = 1;
 
         // Bound to the schema keys below.
         this.color = DEFAULT_COLOR;
         this.size = DEFAULT_SIZE;
+        this.transparency = 0;
 
         this._area = new St.DrawingArea({
             style_class: "gothic-analog-clock",
@@ -302,6 +319,7 @@ class GothicAnalogClock extends Desklet.Desklet {
         this.settings = new Settings.DeskletSettings(this, this.metadata["uuid"], desklet_id);
         this.settings.bind("color", "color", () => this._applySettings());
         this.settings.bind("size", "size", () => this._applySettings());
+        this.settings.bind("transparency", "transparency", () => this._applySettings());
 
         this._updateTime();
         this._applySettings();
@@ -320,7 +338,9 @@ class GothicAnalogClock extends Desklet.Desklet {
 
     _applySettings() {
         const size = Math.max(MIN_SIZE, Math.min(MAX_SIZE, Math.round(Number(this.size) || DEFAULT_SIZE)));
+        const transparency = Math.max(0, Math.min(100, Number(this.transparency) || 0));
         this._rgba = parseColor(this.color);
+        this._opacity = clamp01(this._rgba[3] * (1 - transparency / 100));
         this._area.set_size(size, size);
         this.actor.queue_relayout();
         this._area.queue_repaint();
@@ -372,13 +392,19 @@ class GothicAnalogClock extends Desklet.Desklet {
             cr.save();
             cr.translate(width / 2, height / 2);
             cr.scale(side, side);
-            const [red, green, blue, alpha] = this._rgba;
-            cr.setSourceRGBA(red, green, blue, alpha);
+            const [red, green, blue] = this._rgba;
+            cr.setSourceRGB(red, green, blue);
 
+            // Draw the clock into an opaque group so the hub ornament fully
+            // covers the hands beneath it, then fade the finished group once.
+            // This keeps the hands hidden no matter how transparent the clock is.
+            cr.pushGroup();
             drawDial(cr);
             drawHourHand(cr, this._hourAngle);
             drawMinuteHand(cr, this._minuteAngle);
-            fillStar(cr, 0, 0, GEO.starOuter, GEO.starInner, 8, Math.PI / 8);
+            fillOrnament(cr);
+            cr.popGroupToSource();
+            cr.paintWithAlpha(this._opacity);
             cr.restore();
         } finally {
             cr.$dispose();
